@@ -208,3 +208,7 @@ GitHub.sublime-settings
 # Sonarlint plugin
 
 # End of https://www.gitignore.io/api/node,webstorm,intellij,sublimetext,visualstudiocode
+
+# Local Claude Code context (not versioned)
+CLAUDE.md
+.claude/

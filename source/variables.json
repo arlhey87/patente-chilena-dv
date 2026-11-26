@@ -20,5 +20,13 @@
   "carroArrastreFormat": {
     "name": "carroArrastreFormat",
     "type": "LLL.NNN"
+  },
+  "auto2026Format": {
+    "name": "auto2026Format",
+    "type": "LLLLL.N"
+  },
+  "moto2026Format": {
+    "name": "moto2026Format",
+    "type": "LLLL.N"
   }
 }

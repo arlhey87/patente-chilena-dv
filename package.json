@@ -1,37 +1,52 @@
 {
-  "name": "patente-chilena-dv",
-  "version": "0.0.8",
-  "description": "Calcular dígito verificador de patente(ppu) Chilena",
+  "name": "@arlhey87/patente-chilena-dv",
+  "version": "0.1.0",
+  "description": "Validación de placas patentes chilenas (PPU) y cálculo de su dígito verificador según el instructivo del Registro Civil. Fork de Esteam85/patente-chilena-dv.",
   "license": "MIT",
   "author": {
     "name": "Esteban Contreras Tapia",
     "email": "contacto@econtreras.net",
     "url": "econtreras.net"
   },
+  "contributors": [
+    {
+      "name": "Arlhey Herrera Mendoza",
+      "url": "https://github.com/arlhey87"
+    }
+  ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/Esteam85/patente-chilena-dv.git"
+    "url": "git+https://github.com/arlhey87/patente-chilena-dv.git"
+  },
+  "homepage": "https://github.com/arlhey87/patente-chilena-dv#readme",
+  "bugs": {
+    "url": "https://github.com/arlhey87/patente-chilena-dv/issues"
   },
   "engines": {
-    "node": ">=0.10.0"
+    "node": ">=8"
   },
+  "main": "./source/index.js",
+  "files": [
+    "source/*.js",
+    "source/*.json"
+  ],
   "scripts": {
     "test": "jest",
     "bdd": "cucumber-js source/__functional_tests__",
-    "build": "babel source -d distribution --copy-files",
-    "prepublish": "npm run build && npm run test && npm run bdd"
+    "prepublishOnly": "npm test && npm run bdd"
   },
-  "main": "./distribution/index.js",
   "keywords": [
     "validation",
     "ppu",
     "patente",
     "digito",
     "verificador",
-    "chile"
+    "chile",
+    "registro civil",
+    "decreto 114"
   ],
-  "dependencies": {
-    "lodash": "^4.17.20"
+  "publishConfig": {
+    "access": "public"
   },
   "devDependencies": {
     "@babel/cli": "^7.12.10",
@@ -43,6 +58,10 @@
   },
   "jest": {
     "bail": true,
-    "testEnvironment": "node"
+    "testEnvironment": "node",
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/distribution/"
+    ]
   }
 }

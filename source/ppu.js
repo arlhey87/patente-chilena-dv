@@ -1,18 +1,77 @@
-const _ = require('lodash');
 const _variables = require('./variables.json');
 const _letterDvDb = require('./letterDvDB.json');
+const _letterDvMnqDb = require('./letterDvMnqDB.json');
+
+// Consonants of the Registro Civil instructivo (no vowels, M, N, Ñ, Q).
+const LETTERS = 'B-DF-HJ-LPR-TV-Z';
+// Moto series that may also use M, N and Q (instructivo, section 4).
+const MNQ_LETTERS = 'B-DF-HJ-NP-TV-Z';
+// Decreto 114 de 2025: neither the decree nor the instructivo defines the allowed letters or the
+// DV algorithm of LLLLL.N and LLLL.N yet. Provisional: same letters and DV as LLLL.NN.
+const DECRETO_114_LETTERS = LETTERS;
+
+const PROVISIONAL_FORMATS = [ _variables.auto2026Format.name, _variables.moto2026Format.name ];
+const DV_WEIGHTS = [ 2, 3, 4, 5, 6, 7 ];
 
 class Ppu {
   constructor (ppu) {
-    this.ppu = ppu;
-    this.format = this.verifyPpuType(ppu);
+    this.ppu = Ppu.normalize(ppu);
+    this.format = this.verifyPpuType(this.ppu);
     this.numbers = this.transformInPreNumber(this);
     this.dv = this.calculateDv(this);
   }
 
+  // Trim, uppercase, drop dots and the DV typed after the hyphen: " bb.bb01-9 " -> "BBBB01".
+  static normalize (ppu) {
+    if (typeof ppu !== 'string') {
+      throw new Error('Ppu no corresponde a ningun formato válido');
+    }
+    return Ppu.splitDv(ppu)[ 0 ];
+  }
+
+  static splitDv (ppu) {
+    const [ plate, dv ] = ppu.trim().toUpperCase().replace(/\./g, '').split('-');
+    return [ plate, dv === undefined || dv.trim() === '' ? null : dv.trim() ];
+  }
+
+  // Like the constructor, but also checks the DV typed after the hyphen against the calculated one.
+  // The Decreto 114 formats have no official DV yet, so their typed DV is not checked.
+  static verify (ppu) {
+    const result = new Ppu(ppu);
+    if (result.isProvisional()) return result;
+
+    const typedDv = Ppu.splitDv(ppu)[ 1 ];
+    if (typedDv === null) throw new Error('Dígito verificador no informado');
+    if (typedDv !== result.dv) throw new Error('Dígito verificador inválido');
+    return result;
+  }
+
+  // Pads a moto written without its zero, as the instructivo uses it (6 characters):
+  // LLL.NN -> LLL0NN and LL.NNN -> LL0NNN. The Decreto 114 moto (LLLL.N) is kept as is.
+  static padMoto (ppu) {
+    if (typeof ppu !== 'string') return ppu;
+    return Ppu.normalize(ppu).replace(/^(?:([A-Z]{3})([0-9]{2})|([A-Z]{2})([0-9]{3}))$/,
+      (_m, l3, n2, l2, n3) => l3 ? `${l3}0${n2}` : `${l2}0${n3}`);
+  }
+
+  // True for the formats of the Decreto 114 (letters and DV not yet official).
+  isProvisional () {
+    return PROVISIONAL_FORMATS.includes(this.format.name);
+  }
+
   verifyPpuType (ppu) {
+    // 5 characters is only valid for the Decreto 114 moto: the current moto must come padded.
+    if (ppu.length === 5 && this.constructor.isMoto2026(ppu)) {
+      return _variables.moto2026Format;
+    }
+
     if (ppu.length !== _variables.MAX_LENGTH) {
       throw new Error("La patente(ppu) ingresada es de largo inválido")
+    }
+
+    // Decreto 114 Auto Format
+    if (this.constructor.isAuto2026(ppu)) {
+      return _variables.auto2026Format;
     }
 
     // New Moto Format
@@ -40,6 +99,16 @@ class Ppu {
     throw new Error("Ppu no corresponde a ningun formato válido")
   }
 
+  static isAuto2026 (ppu) {
+    // Validate format XXXXX1 (Decreto 114, provisional)
+    return new RegExp(`^[${DECRETO_114_LETTERS}]{5}[0-9]$`, 'i').test(ppu);
+  }
+
+  static isMoto2026 (ppu) {
+    // Validate format XXXX1 (Decreto 114, provisional, never padded)
+    return new RegExp(`^[${DECRETO_114_LETTERS}]{4}[0-9]$`, 'i').test(ppu);
+  }
+
   static isAutoMovilNew (ppu) {
     // Validate format XXXX11
     const regexAutomovil = new RegExp(/^[b-d,f-h,j-l,p,r-t,v-z]{2}[\-\. ]?[b-d,f-h,j-l,p,r-t,v-z]{2}[\.\- ]?[0-9]{2}$/, 'i');
@@ -53,15 +122,23 @@ class Ppu {
   }
 
   static isMotoOld (ppu) {
-    // Validate format XX0111 / XX111 / XXX011 / XXX11
-    const regexMoto = new RegExp(/^[a-z]{2}0[0-9]{3}$|^[a-z]{2}[0-9]{3}$/, 'i');
+    // Validate format XX0111
+    const regexMoto = new RegExp(/^[a-z]{2}0[0-9]{3}$/, 'i');
     return regexMoto.test(ppu);
   }
 
   static isMotoNew (ppu) {
-    // Validate format XX0111 / XX111 / XXX011 / XXX11
-    const regexMoto = new RegExp(/^[b-d,f-h,j-l,p,r-t,v-z]{3}[0-9]{2}$|^[b-d,f-h,j-l,p,r-t,v-z]{3}0[0-9]{2}$/, 'i');
+    // Validate format XXX011, including the M, N, Q series of the instructivo (section 4)
+    const regexMoto = new RegExp(
+      `^[MNQ][${MNQ_LETTERS}]{2}0[0-9]{2}$|^[YZ][${MNQ_LETTERS}]{2}0[0-9]{2}$|^[${LETTERS}]{3}0[0-9]{2}$`, 'i');
     return regexMoto.test(ppu);
+  }
+
+  // Motos whose series starts with M, N or Q, or with Y/Z and contains M, N or Q, use the
+  // letter table of section 4 of the instructivo.
+  static isMnqMoto (ppu) {
+    const series = ppu.substring(0, 3).toUpperCase();
+    return /^[MNQ]/.test(series) || (/^[YZ]/.test(series) && /[MNQ]/.test(series));
   }
 
   static isCarroArrastre (ppu) {
@@ -71,32 +148,21 @@ class Ppu {
   }
 
   transformInPreNumber (ppu) {
-    // Reconocer Typo de transformación por tipo de ppu
-    let type = ppu.format.type;
-    // Convertir dependiendo el formato
-    if ('LLL.NNN' === type || 'LLLL.NN' === type) {
-      let ppuToArray = Array.from(ppu.ppu);
-      _.each(ppuToArray, (letter, key) => {
-        if (!Number.isInteger(parseInt(letter))) {
-          ppuToArray[ key ] = parseInt(_letterDvDb[ letter.toUpperCase() ]);
-        } else {
-          ppuToArray[ key ] = parseInt(letter);
-        }
-      });
-      return ppuToArray
-    }
-    if ('LL.NNNN' === type) {
-      let ppuNumbersAsArray;
-      let ppuLetters = ppu.ppu.substring(0, 2);
-      let ppuNumbersASstring = ppu.ppu.substring(2, 6);
-      let ppuLettersTransformedToNumbersASstring = this.lettersToNumbers(ppuLetters);
-      let ppuNumbersAll = ppuLettersTransformedToNumbersASstring + ppuNumbersASstring;
+    const type = ppu.format.type;
 
-      ppuNumbersAsArray = Array.from(ppuNumbersAll);
-
-      return ppuNumbersAsArray
+    if (type === 'LL.NNNN') {
+      const ppuLetters = this.lettersToNumbers(ppu.ppu.substring(0, 2).toUpperCase());
+      return Array.from(ppuLetters + ppu.ppu.substring(2, 6)).map((n) => parseInt(n, 10));
     }
 
+    // LLL.NNN, LLLL.NN, LLLLL.N and LLLL.N: every letter has its own digit.
+    const isMotoNew = ppu.format.name === undefined || ppu.format.name === _variables.motoNewFormat.name;
+    const table = type === 'LLL.NNN' && isMotoNew && Ppu.isMnqMoto(ppu.ppu) ? _letterDvMnqDb : _letterDvDb;
+
+    return Array.from(ppu.ppu).map((char) => {
+      const digit = parseInt(char, 10);
+      return Number.isInteger(digit) ? digit : parseInt(table[ char.toUpperCase() ], 10);
+    });
   }
 
   lettersToNumbers (ppuLetters) {
@@ -108,38 +174,17 @@ class Ppu {
     }
   }
 
+  // Modulo 11 of the instructivo: weights 2..7 from the least significant digit, repeating for
+  // the 7 digits of the LL.NNNN formats; 11 -> "0", 10 -> "K".
   calculateDv (ppu) {
-    // Identificar algoritmo por formato de ppu.
-    let format = ppu.format.type;
-    if (format === 'LL.NNNN') {
-      let S =
-        ppu.numbers[ 6 ] * 2 +
-        ppu.numbers[ 5 ] * 3 +
-        ppu.numbers[ 4 ] * 4 +
-        ppu.numbers[ 3 ] * 5 +
-        ppu.numbers[ 2 ] * 6 +
-        ppu.numbers[ 1 ] * 7 +
-        ppu.numbers[ 0 ] * 2;
-      let Ri = S % 11;
-      let Rf = 11 - Ri;
-      if (Rf === 11) return "0";
-      if (Rf === 10) return "K";
-      if (Rf < 10) return Rf.toString();
-    }
-    if (format === 'LLL.NNN' || format === 'LLLL.NN') {
-      let SP =
-        ppu.numbers[ 5 ] * 2 +
-        ppu.numbers[ 4 ] * 3 +
-        ppu.numbers[ 3 ] * 4 +
-        ppu.numbers[ 2 ] * 5 +
-        ppu.numbers[ 1 ] * 6 +
-        ppu.numbers[ 0 ] * 7;
-      let R = SP % 11;
-      if (R === 0) return "0";
-      let RV = 11 - R;
-      if (RV === 10) return "K";
-      return RV.toString();
-    }
+    const sum = ppu.numbers
+      .slice()
+      .reverse()
+      .reduce((acc, n, i) => acc + Number(n) * DV_WEIGHTS[ i % DV_WEIGHTS.length ], 0);
+    const rf = 11 - (sum % 11);
+    if (rf === 11) return "0";
+    if (rf === 10) return "K";
+    return rf.toString();
   }
 }
 

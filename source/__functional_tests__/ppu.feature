@@ -31,3 +31,9 @@ Feature: Generate Ppu DV
     | AA1112 | LL.NNNN | 0  |
     | EA1123 | LL.NNNN | K  |
     | WT0676 | LL.NNNN | 9  |
+    | BBC011 | LLL.NNN | 5  |
+    | BBZ011 | LLL.NNN | 3  |
+    | YYN055 | LLL.NNN | 5  |
+    | ZBQ010 | LLL.NNN | 5  |
+    | BBBBB1 | LLLLL.N | 6  |
+    | BBBB1  | LLLL.N  | 2  |
