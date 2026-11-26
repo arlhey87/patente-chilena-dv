@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 680" width="1100" height="680" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">
+  <title>patente-chilena-dv: arquitectura</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9a6700"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="680" fill="#ffffff"/>
+
+  <text x="30" y="36" font-size="20" font-weight="600">patente-chilena-dv: arquitectura</text>
+  <text x="30" y="58" fill="#57606a">Paquete Node.js sin dependencias de runtime ni build (main: source/index.js). Las reglas vienen de la normativa pública copiada en docs/.</text>
+
+  <!-- Consumidores -->
+  <rect x="30" y="110" width="230" height="140" rx="8" fill="#f6f8fa" stroke="#8c959f"/>
+  <text x="145" y="138" text-anchor="middle" font-weight="600">Aplicaciones consumidoras</text>
+  <text x="145" y="162" text-anchor="middle">Proyectos Node.js</text>
+  <text x="145" y="190" text-anchor="middle" font-family="Consolas, monospace" font-size="11">npm i @arlhey87/patente-chilena-dv</text>
+  <text x="145" y="210" text-anchor="middle" font-size="12" fill="#57606a">o desde git:</text>
+  <text x="145" y="230" text-anchor="middle" font-family="Consolas, monospace" font-size="11">github:arlhey87/...#v0.1.0</text>
+
+  <!-- Contenedor paquete -->
+  <rect x="300" y="90" width="420" height="560" rx="10" fill="none" stroke="#0969da" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="316" y="112" font-weight="600" fill="#0969da">@arlhey87/patente-chilena-dv (source/)</text>
+
+  <!-- API -->
+  <rect x="330" y="130" width="360" height="130" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+  <text x="510" y="154" text-anchor="middle" font-weight="600">API pública: clase Ppu (ppu.js)</text>
+  <text x="510" y="178" text-anchor="middle" font-family="Consolas, monospace" font-size="12">new Ppu(ppu) → { ppu, format, numbers, dv }</text>
+  <text x="510" y="198" text-anchor="middle" font-family="Consolas, monospace" font-size="12">Ppu.verify(ppu) → Ppu (compara el DV)</text>
+  <text x="510" y="218" text-anchor="middle" font-family="Consolas, monospace" font-size="12">Ppu.padMoto(ppu) → string</text>
+  <text x="510" y="238" text-anchor="middle" font-family="Consolas, monospace" font-size="12">ppu.isProvisional() → boolean</text>
+
+  <!-- Pipeline -->
+  <rect x="330" y="300" width="360" height="110" rx="8" fill="#ffffff" stroke="#0969da"/>
+  <text x="510" y="324" text-anchor="middle" font-weight="600">Constructor: pasos de validación</text>
+  <text x="510" y="350" text-anchor="middle">normalize → verifyPpuType →</text>
+  <text x="510" y="370" text-anchor="middle">transformInPreNumber → calculateDv</text>
+  <text x="510" y="394" text-anchor="middle" fill="#57606a">un error de cualquier paso se lanza con throw</text>
+
+  <!-- Datos -->
+  <rect x="330" y="450" width="360" height="110" rx="8" fill="#ffffff" stroke="#0969da"/>
+  <text x="510" y="474" text-anchor="middle" font-weight="600">Datos (JSON)</text>
+  <text x="510" y="498" text-anchor="middle">letterDvDB.json: letras sueltas y pares → 3 dígitos</text>
+  <text x="510" y="520" text-anchor="middle">letterDvMnqDB.json: motos con M, N y Q</text>
+  <text x="510" y="542" text-anchor="middle">variables.json: nombres y tipos de formato</text>
+
+  <!-- Tests -->
+  <rect x="330" y="580" width="360" height="50" rx="8" fill="#f6f8fa" stroke="#8c959f"/>
+  <text x="510" y="602" text-anchor="middle">jest (__tests__) + cucumber (__functional_tests__)</text>
+  <text x="510" y="620" text-anchor="middle" font-size="12" fill="#57606a">incluye los ejemplos de DV del instructivo</text>
+
+  <!-- Flechas internas -->
+  <line x1="260" y1="180" x2="326" y2="180" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="293" y="167" text-anchor="middle" font-size="12" fill="#57606a">require</text>
+  <line x1="510" y1="260" x2="510" y2="296" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+  <line x1="510" y1="410" x2="510" y2="446" stroke="#57606a" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="520" y="433" font-size="12" fill="#57606a">consulta</text>
+
+  <!-- Normativa -->
+  <text x="790" y="112" font-weight="600" fill="#1a7f37">Normativa pública (docs/)</text>
+  <rect x="780" y="125" width="290" height="88" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+  <text x="795" y="148" font-weight="600">Instructivo Registro Civil (2024-10-17)</text>
+  <text x="795" y="170">tablas de letras y pares, módulo 11,</text>
+  <text x="795" y="190">cero de relleno de motos, sección MNQ</text>
+
+  <rect x="780" y="225" width="290" height="68" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+  <text x="795" y="248" font-weight="600">DS 53/1984 (MTT)</text>
+  <text x="795" y="270">composición de las placas por tipo</text>
+
+  <rect x="780" y="305" width="290" height="68" rx="8" fill="#dafbe1" stroke="#1a7f37"/>
+  <text x="795" y="328" font-weight="600">Decreto 114/2025 (MTT)</text>
+  <text x="795" y="350">LLLLL.N y LLLL.N, sin letras ni DV</text>
+
+  <!-- Supuestos provisionales -->
+  <text x="790" y="420" font-weight="600" fill="#9a6700">Supuestos provisionales</text>
+  <rect x="780" y="432" width="290" height="96" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-dasharray="5 3"/>
+  <text x="795" y="456">• Decreto 114: mismas letras y DV</text>
+  <text x="808" y="476">que LLLL.NN (DECRETO_114_LETTERS)</text>
+  <text x="795" y="500">• Ppu.verify no compara el DV de</text>
+  <text x="808" y="518">esos formatos</text>
+
+  <!-- Flechas normativa / supuestos -->
+  <path d="M780,169 C745,169 745,510 694,510" fill="none" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#a)"/>
+  <path d="M780,259 C748,259 748,340 694,340" fill="none" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#a)"/>
+  <path d="M780,339 C752,339 752,360 694,360" fill="none" stroke="#1a7f37" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#a)"/>
+  <path d="M780,480 C740,480 740,390 694,390" fill="none" stroke="#9a6700" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#b)"/>
+  <text x="780" y="650" font-size="12" fill="#57606a">líneas punteadas: fuente de la regla</text>
+</svg>

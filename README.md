@@ -132,6 +132,18 @@ Para una entrada de usuario, normaliza la moto antes de validar: `Ppu.verify(Ppu
 Cuando el Registro Civil publique las letras o el DV de estos formatos, basta con ajustar
 `DECRETO_114_LETTERS` en `source/ppu.js` y la exclusión en `Ppu.verify()`.
 
+### Arquitectura
+
+![Arquitectura de patente-chilena-dv](docs/diagramas/patente-chilena-dv-arquitectura.svg)
+
+API pública de la clase `Ppu`, pasos del constructor, tablas en JSON y fuente de cada regla
+(normativa pública o supuesto provisional).
+
+![Componentes de new Ppu() y Ppu.verify()](docs/diagramas/patente-chilena-dv-componentes.svg)
+
+Pasos del constructor y de `Ppu.verify()`: normalización, detección de formato según el largo,
+tabla de letras que se usa en cada caso, módulo 11 y errores que se lanzan.
+
 ### Tests
 
 ```bash
